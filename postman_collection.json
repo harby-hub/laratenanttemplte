@@ -1,0 +1,2201 @@
+{
+	"info": {
+		"name": "Products POC API - Complete Collection",
+		"description": "Comprehensive API collection for Products POC backend with multi-tenant support, authentication, staff management, role management, and webhooks. This collection includes all endpoints with proper authentication, request/response examples, and environment variables.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12345678"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost/api",
+			"type": "string",
+			"description": "Base API URL - Change this to match your environment"
+		},
+		{
+			"key": "tenant_id",
+			"value": "testTenant",
+			"type": "string",
+			"description": "Tenant identifier for multi-tenant requests"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string",
+			"description": "Bearer token - Automatically set after login/registration"
+		},
+		{
+			"key": "dashboard_token",
+			"value": "",
+			"type": "string",
+			"description": "Dashboard authentication token"
+		}
+	],
+	"item": [
+		{
+			"name": "Authentication",
+			"description": "Authentication endpoints including OTP verification, registration, login, password reset, and profile management. Most endpoints require x-tenant header.",
+			"item": [
+				{
+					"name": "Send OTP",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}",
+								"description": "Tenant identifier"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"for\": \"registration\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Auth/SendOtp",
+							"host": ["{{base_url}}"],
+							"path": ["Auth", "SendOtp"]
+						},
+						"description": "Send OTP to email for registration, login, or password reset.\n\n**Required Fields:**\n- `email` (string): User's email address\n- `for` (string): Purpose - 'registration', 'login', or 'reset_password'\n\n**Alternative:**\n- Can use `phone` instead of `email` for SMS OTP"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "x-tenant",
+										"value": "{{tenant_id}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"user@example.com\",\n  \"for\": \"registration\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Auth/SendOtp",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "SendOtp"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"email\": \"user@example.com\",\n    \"for\": \"registration\"\n  }\n}"
+						},
+						{
+							"name": "Error - Invalid Email",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"invalid-email\",\n  \"for\": \"registration\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Auth/SendOtp",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "SendOtp"]
+								}
+							},
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"errors\": {\n    \"email\": [\n      \"The email must be a valid email address.\"\n    ]\n  },\n  \"status\": {\n    \"message\": \"The given data was invalid.\",\n    \"check\": false\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Verify OTP",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"123456\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Auth/VerifyOtp",
+							"host": ["{{base_url}}"],
+							"path": ["Auth", "VerifyOtp"]
+						},
+						"description": "Verify OTP code sent to email or phone. Must be called before registration, login, or password reset.\n\n**Required Fields:**\n- `email` or `phone`: User's contact information\n- `otp` (string): 6-digit verification code"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"123456\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Auth/VerifyOtp",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "VerifyOtp"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true\n}"
+						},
+						{
+							"name": "Error - Invalid OTP",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"000000\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Auth/VerifyOtp",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "VerifyOtp"]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": false,\n  \"message\": \"Invalid OTP code\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Registration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Automatically save access token after successful registration",
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.token && jsonData.data.token.access_token) {",
+									"        pm.collectionVariables.set(\"access_token\", jsonData.data.token.access_token);",
+									"        console.log(\"Access token saved successfully\");",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tenant_name\": \"testTenant\",\n  \"email\": \"user@example.com\",\n  \"password\": \"SecurePass123\",\n  \"phone\": \"+1234567890\",\n  \"auth_type\": \"staff\",\n  \"otp\": \"123456\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Auth/registration",
+							"host": ["{{base_url}}"],
+							"path": ["Auth", "registration"]
+						},
+						"description": "Register a new user with tenant. Requires verified OTP.\n\n**Required Fields:**\n- `tenant_name` (string): Tenant identifier\n- `email` (string): User's email\n- `password` (string): Secure password\n- `phone` (string): Phone number with country code\n- `auth_type` (string): 'staff' for staff authentication\n- `otp` (string): Verified OTP code\n\n**Note:** OTP must be verified via /Auth/VerifyOtp before registration"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"tenant_name\": \"testTenant\",\n  \"email\": \"user@example.com\",\n  \"password\": \"SecurePass123\",\n  \"phone\": \"+1234567890\",\n  \"auth_type\": \"staff\",\n  \"otp\": \"123456\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Auth/registration",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "registration"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"auth\": {\n      \"id\": 1,\n      \"name\": \"testTenant\",\n      \"phone\": \"+1234567890\",\n      \"email\": \"user@example.com\",\n      \"role\": \"owner\",\n      \"role_details\": {\n        \"id\": 1,\n        \"name\": \"Owner\",\n        \"description\": \"Full system access\",\n        \"category\": \"system\",\n        \"is_preset\": true\n      },\n      \"permissions\": [\n        \"view_team\",\n        \"invite_members\",\n        \"edit_member_roles\",\n        \"remove_members\"\n      ],\n      \"status\": \"active\",\n      \"lastActive\": \"Now\",\n      \"isCurrentUser\": true,\n      \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n      \"updated_at\": \"2026-02-21T12:00:00.000000Z\"\n    },\n    \"token\": {\n      \"access_token\": \"eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...\",\n      \"refresh_token\": \"def502004d4c8f6d...\",\n      \"token_type\": \"Bearer\",\n      \"expires_in\": 31536000\n    }\n  }\n}"
+						},
+						{
+							"name": "Error - User Already Exists",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"tenant_name\": \"testTenant\",\n  \"email\": \"existing@example.com\",\n  \"password\": \"SecurePass123\",\n  \"phone\": \"+1234567890\",\n  \"auth_type\": \"staff\",\n  \"otp\": \"123456\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Auth/registration",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "registration"]
+								}
+							},
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"errors\": {\n    \"email\": [\n      \"The email has already been taken.\"\n    ]\n  },\n  \"status\": {\n    \"message\": \"The given data was invalid.\",\n    \"check\": false\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Automatically save access token after successful login",
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.token && jsonData.data.token.access_token) {",
+									"        pm.collectionVariables.set(\"access_token\", jsonData.data.token.access_token);",
+									"        console.log(\"Access token saved successfully\");",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"SecurePass123\",\n  \"auth_type\": \"staff\",\n  \"otp\": \"123456\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["Auth", "login"]
+						},
+						"description": "Login existing user. Requires verified OTP.\n\n**Required Fields:**\n- `email` (string): User's email\n- `password` (string): User's password\n- `auth_type` (string): 'staff' for staff authentication\n- `otp` (string): Verified OTP code\n\n**Middleware:** otp:login - OTP must be verified first"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"SecurePass123\",\n  \"auth_type\": \"staff\",\n  \"otp\": \"123456\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Auth/login",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "login"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"tenant\": {\n      \"id\": \"testTenant\",\n      \"created_at\": \"2026-02-21T12:00:00.000000Z\"\n    },\n    \"auth\": {\n      \"id\": 1,\n      \"name\": \"User Name\",\n      \"phone\": \"+1234567890\",\n      \"email\": \"user@example.com\",\n      \"role\": \"owner\",\n      \"role_details\": {\n        \"id\": 1,\n        \"name\": \"Owner\",\n        \"description\": \"Full system access\",\n        \"category\": \"system\",\n        \"is_preset\": true\n      },\n      \"permissions\": [\n        \"view_team\",\n        \"invite_members\",\n        \"edit_member_roles\",\n        \"remove_members\"\n      ],\n      \"status\": \"active\",\n      \"lastActive\": \"Now\",\n      \"isCurrentUser\": true,\n      \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n      \"updated_at\": \"2026-02-21T12:00:00.000000Z\"\n    },\n    \"token\": {\n      \"access_token\": \"eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...\",\n      \"refresh_token\": \"def502004d4c8f6d...\",\n      \"token_type\": \"Bearer\",\n      \"expires_in\": 31536000\n    }\n  }\n}"
+						},
+						{
+							"name": "Error - Invalid Credentials",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"WrongPassword\",\n  \"auth_type\": \"staff\",\n  \"otp\": \"123456\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Auth/login",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "login"]
+								}
+							},
+							"status": "Unauthorized",
+							"code": 401,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": false,\n  \"message\": \"Invalid credentials\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Reset Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"123456\",\n  \"password\": \"NewSecurePass123\",\n  \"auth_type\": \"staff\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Auth/reset-password",
+							"host": ["{{base_url}}"],
+							"path": ["Auth", "reset-password"]
+						},
+						"description": "Reset user password with OTP verification. Requires verified OTP with 'reset_password' purpose.\n\n**Required Fields:**\n- `email` (string): User's email\n- `otp` (string): Verified OTP code\n- `password` (string): New secure password\n- `auth_type` (string): 'staff' for staff authentication\n\n**Middleware:** otp:reset_password"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"123456\",\n  \"password\": \"NewSecurePass123\",\n  \"auth_type\": \"staff\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Auth/reset-password",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "reset-password"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"message\": \"Password reset successfully\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Current User (Me)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/Auth/me",
+							"host": ["{{base_url}}"],
+							"path": ["Auth", "me"]
+						},
+						"description": "Get current authenticated user details with roles and permissions.\n\n**Authentication:** Required (Bearer token)\n\n**Returns:**\n- User profile information\n- Role details\n- Permissions array\n- Account status"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/Auth/me",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "me"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"User Name\",\n    \"phone\": \"+1234567890\",\n    \"email\": \"user@example.com\",\n    \"role\": \"owner\",\n    \"role_details\": {\n      \"id\": 1,\n      \"name\": \"Owner\",\n      \"description\": \"Full system access\",\n      \"category\": \"system\",\n      \"is_preset\": true\n    },\n    \"permissions\": [\n      \"view_team\",\n      \"invite_members\",\n      \"edit_member_roles\",\n      \"remove_members\"\n    ],\n    \"status\": \"active\",\n    \"lastActive\": \"Now\",\n    \"isCurrentUser\": true,\n    \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n    \"updated_at\": \"2026-02-21T12:00:00.000000Z\"\n  }\n}"
+						},
+						{
+							"name": "Error - Unauthenticated",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/Auth/me",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "me"]
+								}
+							},
+							"status": "Unauthorized",
+							"code": 401,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Name\",\n  \"phone\": \"+1234567890\",\n  \"email\": \"newemail@example.com\",\n  \"password\": \"NewSecurePass123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Auth/update",
+							"host": ["{{base_url}}"],
+							"path": ["Auth", "update"]
+						},
+						"description": "Update current user profile information.\n\n**Authentication:** Required (Bearer token)\n\n**Optional Fields:**\n- `name` (string): User's display name\n- `phone` (string): Phone number\n- `email` (string): Email address\n- `password` (string): New password"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Updated Name\",\n  \"phone\": \"+1234567890\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Auth/update",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "update"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Updated Name\",\n    \"phone\": \"+1234567890\",\n    \"email\": \"user@example.com\",\n    \"role\": \"owner\",\n    \"role_details\": {\n      \"id\": 1,\n      \"name\": \"Owner\",\n      \"description\": \"Full system access\",\n      \"category\": \"system\",\n      \"is_preset\": true\n    },\n    \"permissions\": [\n      \"view_team\",\n      \"invite_members\",\n      \"edit_member_roles\",\n      \"remove_members\"\n    ],\n    \"status\": \"active\",\n    \"lastActive\": \"Now\",\n    \"isCurrentUser\": true,\n    \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n    \"updated_at\": \"2026-02-21T12:05:00.000000Z\"\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/Auth/logout",
+							"host": ["{{base_url}}"],
+							"path": ["Auth", "logout"]
+						},
+						"description": "Logout current user and revoke access token.\n\n**Authentication:** Required (Bearer token)"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/Auth/logout",
+									"host": ["{{base_url}}"],
+									"path": ["Auth", "logout"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"message\": \"Logged out successfully\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Staff Management",
+			"description": "Staff member management endpoints including listing, creating, updating, role changes, and ownership transfer. Requires appropriate permissions (view_team, invite_members, etc.)",
+			"item": [
+				{
+					"name": "List Staff",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/Staff?page=1&first=15",
+							"host": ["{{base_url}}"],
+							"path": ["Staff"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number for pagination"
+								},
+								{
+									"key": "first",
+									"value": "15",
+									"description": "Number of items per page"
+								}
+							]
+						},
+						"description": "Get paginated list of staff members in the current tenant.\n\n**Authentication:** Required (Bearer token)\n**Permission:** view_team\n\n**Query Parameters:**\n- `page` (integer): Page number (default: 1)\n- `first` (integer): Items per page (default: 15)"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/Staff?page=1&first=15",
+									"host": ["{{base_url}}"],
+									"path": ["Staff"],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "first",
+											"value": "15"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"Owner User\",\n      \"phone\": \"+1234567890\",\n      \"email\": \"owner@example.com\",\n      \"role\": \"owner\",\n      \"role_details\": {\n        \"id\": 1,\n        \"name\": \"Owner\",\n        \"description\": \"Full system access\",\n        \"category\": \"system\",\n        \"is_preset\": true\n      },\n      \"permissions\": [\n        \"view_team\",\n        \"invite_members\",\n        \"edit_member_roles\",\n        \"remove_members\"\n      ],\n      \"status\": \"active\",\n      \"lastActive\": \"Now\",\n      \"isCurrentUser\": true,\n      \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n      \"updated_at\": \"2026-02-21T12:00:00.000000Z\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Staff Member\",\n      \"phone\": \"+0987654321\",\n      \"email\": \"staff@example.com\",\n      \"role\": \"member\",\n      \"role_details\": {\n        \"id\": 2,\n        \"name\": \"Member\",\n        \"description\": \"Standard member access\",\n        \"category\": \"preset\",\n        \"is_preset\": true\n      },\n      \"permissions\": [\n        \"view_team\"\n      ],\n      \"status\": \"pending\",\n      \"lastActive\": \"Pending\",\n      \"isCurrentUser\": false,\n      \"created_at\": \"2026-02-21T13:00:00.000000Z\",\n      \"updated_at\": \"2026-02-21T13:00:00.000000Z\"\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"per_page\": 15,\n    \"to\": 2,\n    \"total\": 2\n  }\n}"
+						},
+						{
+							"name": "Error - Permission Denied",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/Staff",
+									"host": ["{{base_url}}"],
+									"path": ["Staff"]
+								}
+							},
+							"status": "Forbidden",
+							"code": 403,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": false,\n  \"message\": \"You do not have permission to view team members\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Staff Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/Staff/:id",
+							"host": ["{{base_url}}"],
+							"path": ["Staff", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1",
+									"description": "Staff member ID"
+								}
+							]
+						},
+						"description": "Get detailed information about a specific staff member.\n\n**Authentication:** Required (Bearer token)\n**Permission:** view_team"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/Staff/1",
+									"host": ["{{base_url}}"],
+									"path": ["Staff", "1"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Staff Member\",\n    \"phone\": \"+1234567890\",\n    \"email\": \"staff@example.com\",\n    \"role\": \"member\",\n    \"role_details\": {\n      \"id\": 2,\n      \"name\": \"Member\",\n      \"description\": \"Standard member access\",\n      \"category\": \"preset\",\n      \"is_preset\": true\n    },\n    \"permissions\": [\n      \"view_team\"\n    ],\n    \"status\": \"active\",\n    \"lastActive\": \"2 hours ago\",\n    \"isCurrentUser\": false,\n    \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n    \"updated_at\": \"2026-02-21T12:00:00.000000Z\"\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Create Staff (Invite)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"New Staff Member\",\n  \"email\": \"newstaff@example.com\",\n  \"phone\": \"+1122334455\",\n  \"role_id\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Staff",
+							"host": ["{{base_url}}"],
+							"path": ["Staff"]
+						},
+						"description": "Invite new staff member to the tenant. Creates a pending invitation.\n\n**Authentication:** Required (Bearer token)\n**Permissions:** view_team, invite_members\n\n**Required Fields:**\n- `name` (string): Staff member's full name\n- `email` (string): Email address\n- `phone` (string): Phone number\n- `role_id` (integer): Role ID to assign"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"New Staff Member\",\n  \"email\": \"newstaff@example.com\",\n  \"phone\": \"+1122334455\",\n  \"role_id\": 2\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Staff",
+									"host": ["{{base_url}}"],
+									"path": ["Staff"]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"name\": \"New Staff Member\",\n    \"phone\": \"+1122334455\",\n    \"email\": \"newstaff@example.com\",\n    \"role\": \"member\",\n    \"role_details\": {\n      \"id\": 2,\n      \"name\": \"Member\",\n      \"description\": \"Standard member access\",\n      \"category\": \"preset\",\n      \"is_preset\": true\n    },\n    \"permissions\": [\n      \"view_team\"\n    ],\n    \"status\": \"pending\",\n    \"lastActive\": \"Pending\",\n    \"isCurrentUser\": false,\n    \"created_at\": \"2026-02-21T14:00:00.000000Z\",\n    \"updated_at\": \"2026-02-21T14:00:00.000000Z\"\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Update Staff",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Name\",\n  \"phone\": \"+9988776655\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Staff/:id",
+							"host": ["{{base_url}}"],
+							"path": ["Staff", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "2",
+									"description": "Staff member ID"
+								}
+							]
+						},
+						"description": "Update staff member details (name, phone, etc.).\n\n**Authentication:** Required (Bearer token)\n**Permission:** view_team\n\n**Optional Fields:**\n- `name` (string): Updated name\n- `phone` (string): Updated phone\n- `email` (string): Updated email"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"phone\": \"+9988776655\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Staff/2",
+									"host": ["{{base_url}}"],
+									"path": ["Staff", "2"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 2,\n    \"name\": \"Staff Member\",\n    \"phone\": \"+9988776655\",\n    \"email\": \"staff@example.com\",\n    \"role\": \"member\",\n    \"role_details\": {\n      \"id\": 2,\n      \"name\": \"Member\",\n      \"description\": \"Standard member access\",\n      \"category\": \"preset\",\n      \"is_preset\": true\n    },\n    \"permissions\": [\n      \"view_team\"\n    ],\n    \"status\": \"active\",\n    \"lastActive\": \"Now\",\n    \"isCurrentUser\": false,\n    \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n    \"updated_at\": \"2026-02-21T14:30:00.000000Z\"\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Change Staff Role",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"role_id\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Staff/:id/role",
+							"host": ["{{base_url}}"],
+							"path": ["Staff", ":id", "role"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "2",
+									"description": "Staff member ID"
+								}
+							]
+						},
+						"description": "Change staff member's role and permissions.\n\n**Authentication:** Required (Bearer token)\n**Permissions:** view_team, edit_member_roles\n\n**Required Fields:**\n- `role_id` (integer): New role ID"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"role_id\": 3\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Staff/2/role",
+									"host": ["{{base_url}}"],
+									"path": ["Staff", "2", "role"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 2,\n    \"name\": \"Staff Member\",\n    \"phone\": \"+1234567890\",\n    \"email\": \"staff@example.com\",\n    \"role\": \"manager\",\n    \"role_details\": {\n      \"id\": 3,\n      \"name\": \"Manager\",\n      \"description\": \"Team manager with elevated permissions\",\n      \"category\": \"custom\",\n      \"is_preset\": false\n    },\n    \"permissions\": [\n      \"view_team\",\n      \"invite_members\"\n    ],\n    \"status\": \"active\",\n    \"lastActive\": \"Now\",\n    \"isCurrentUser\": false,\n    \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n    \"updated_at\": \"2026-02-21T15:00:00.000000Z\"\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Transfer Ownership",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Staff/:id/transfer-ownership",
+							"host": ["{{base_url}}"],
+							"path": ["Staff", ":id", "transfer-ownership"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "2",
+									"description": "Staff member ID to transfer ownership to"
+								}
+							]
+						},
+						"description": "Transfer tenant ownership to another staff member. Only available to current owner.\n\n**Authentication:** Required (Bearer token)\n**Permissions:** view_team\n**Role:** Owner only\n\n**Warning:** This action will demote the current owner to a regular member role."
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Staff/2/transfer-ownership",
+									"host": ["{{base_url}}"],
+									"path": ["Staff", "2", "transfer-ownership"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"message\": \"Ownership transferred successfully\",\n  \"data\": {\n    \"new_owner\": {\n      \"id\": 2,\n      \"name\": \"New Owner\",\n      \"email\": \"newowner@example.com\",\n      \"role\": \"owner\"\n    },\n    \"previous_owner\": {\n      \"id\": 1,\n      \"name\": \"Previous Owner\",\n      \"email\": \"oldowner@example.com\",\n      \"role\": \"member\"\n    }\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Delete Staff",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/Staff/:id",
+							"host": ["{{base_url}}"],
+							"path": ["Staff", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "2",
+									"description": "Staff member ID to remove"
+								}
+							]
+						},
+						"description": "Remove staff member from tenant. Cannot remove yourself or the owner.\n\n**Authentication:** Required (Bearer token)\n**Permission:** view_team (additional remove_members permission recommended)"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/Staff/2",
+									"host": ["{{base_url}}"],
+									"path": ["Staff", "2"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"message\": \"Staff member removed successfully\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Role Management",
+			"description": "Role and permission management endpoints. Includes CRUD operations for roles and retrieving available permissions. Most operations require Owner role.",
+			"item": [
+				{
+					"name": "List Roles",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/Role",
+							"host": ["{{base_url}}"],
+							"path": ["Role"]
+						},
+						"description": "Get all roles in the tenant including preset and custom roles.\n\n**Authentication:** Required (Bearer token)\n**Permission:** view_team\n\n**Returns:**\n- All roles with their permissions\n- Role categories (system, preset, custom)\n- Permission arrays for each role"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/Role",
+									"host": ["{{base_url}}"],
+									"path": ["Role"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"Owner\",\n      \"description\": \"Full system access\",\n      \"category\": \"system\",\n      \"is_preset\": true,\n      \"permissions\": [\n        \"view_team\",\n        \"invite_members\",\n        \"edit_member_roles\",\n        \"remove_members\"\n      ],\n      \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n      \"updated_at\": \"2026-02-21T12:00:00.000000Z\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Member\",\n      \"description\": \"Standard member access\",\n      \"category\": \"preset\",\n      \"is_preset\": true,\n      \"permissions\": [\n        \"view_team\"\n      ],\n      \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n      \"updated_at\": \"2026-02-21T12:00:00.000000Z\"\n    },\n    {\n      \"id\": 3,\n      \"name\": \"Manager\",\n      \"description\": \"Team manager with elevated permissions\",\n      \"category\": \"custom\",\n      \"is_preset\": false,\n      \"permissions\": [\n        \"view_team\",\n        \"invite_members\"\n      ],\n      \"created_at\": \"2026-02-21T14:00:00.000000Z\",\n      \"updated_at\": \"2026-02-21T14:00:00.000000Z\"\n    }\n  ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Role Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/Role/:id",
+							"host": ["{{base_url}}"],
+							"path": ["Role", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1",
+									"description": "Role ID"
+								}
+							]
+						},
+						"description": "Get detailed information about a specific role.\n\n**Authentication:** Required (Bearer token)\n**Permission:** view_team"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/Role/1",
+									"host": ["{{base_url}}"],
+									"path": ["Role", "1"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Owner\",\n    \"description\": \"Full system access\",\n    \"category\": \"system\",\n    \"is_preset\": true,\n    \"permissions\": [\n      \"view_team\",\n      \"invite_members\",\n      \"edit_member_roles\",\n      \"remove_members\"\n    ],\n    \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n    \"updated_at\": \"2026-02-21T12:00:00.000000Z\"\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Permissions",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/Role/permissions",
+							"host": ["{{base_url}}"],
+							"path": ["Role", "permissions"]
+						},
+						"description": "Get all available permissions in the system.\n\n**Authentication:** Required (Bearer token)\n**Permission:** view_team\n\n**Returns:**\n- List of all available permissions\n- Permission names and descriptions\n- Used for creating/updating custom roles"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/Role/permissions",
+									"host": ["{{base_url}}"],
+									"path": ["Role", "permissions"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"name\": \"view_team\",\n      \"description\": \"View team members and their details\"\n    },\n    {\n      \"name\": \"invite_members\",\n      \"description\": \"Invite new team members\"\n    },\n    {\n      \"name\": \"edit_member_roles\",\n      \"description\": \"Edit team member roles and permissions\"\n    },\n    {\n      \"name\": \"remove_members\",\n      \"description\": \"Remove team members from the tenant\"\n    },\n    {\n      \"name\": \"view_products\",\n      \"description\": \"View products and inventory\"\n    },\n    {\n      \"name\": \"manage_products\",\n      \"description\": \"Create, edit, and delete products\"\n    }\n  ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Create Role",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Manager\",\n  \"description\": \"Team manager with elevated permissions\",\n  \"permissions\": [\n    \"view_team\",\n    \"invite_members\"\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Role",
+							"host": ["{{base_url}}"],
+							"path": ["Role"]
+						},
+						"description": "Create new custom role with specified permissions.\n\n**Authentication:** Required (Bearer token)\n**Permissions:** view_team\n**Role:** Owner only\n\n**Required Fields:**\n- `name` (string): Role name\n- `description` (string): Role description\n- `permissions` (array): Array of permission names"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Manager\",\n  \"description\": \"Team manager with elevated permissions\",\n  \"permissions\": [\n    \"view_team\",\n    \"invite_members\"\n  ]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Role",
+									"host": ["{{base_url}}"],
+									"path": ["Role"]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"name\": \"Manager\",\n    \"description\": \"Team manager with elevated permissions\",\n    \"category\": \"custom\",\n    \"is_preset\": false,\n    \"permissions\": [\n      \"view_team\",\n      \"invite_members\"\n    ],\n    \"created_at\": \"2026-02-21T15:00:00.000000Z\",\n    \"updated_at\": \"2026-02-21T15:00:00.000000Z\"\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Update Role",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Senior Manager\",\n  \"description\": \"Senior team manager with additional permissions\",\n  \"permissions\": [\n    \"view_team\",\n    \"invite_members\",\n    \"edit_member_roles\"\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/Role/:id",
+							"host": ["{{base_url}}"],
+							"path": ["Role", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "3",
+									"description": "Role ID"
+								}
+							]
+						},
+						"description": "Update existing role. Cannot update preset roles (Owner, Member).\n\n**Authentication:** Required (Bearer token)\n**Permissions:** view_team\n**Role:** Owner only\n\n**Optional Fields:**\n- `name` (string): Updated role name\n- `description` (string): Updated description\n- `permissions` (array): Updated permissions array"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Senior Manager\",\n  \"description\": \"Senior team manager\",\n  \"permissions\": [\n    \"view_team\",\n    \"invite_members\",\n    \"edit_member_roles\"\n  ]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/Role/3",
+									"host": ["{{base_url}}"],
+									"path": ["Role", "3"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"name\": \"Senior Manager\",\n    \"description\": \"Senior team manager with additional permissions\",\n    \"category\": \"custom\",\n    \"is_preset\": false,\n    \"permissions\": [\n      \"view_team\",\n      \"invite_members\",\n      \"edit_member_roles\"\n    ],\n    \"created_at\": \"2026-02-21T15:00:00.000000Z\",\n    \"updated_at\": \"2026-02-21T15:30:00.000000Z\"\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Delete Role",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/Role/:id",
+							"host": ["{{base_url}}"],
+							"path": ["Role", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "3",
+									"description": "Role ID to delete"
+								}
+							]
+						},
+						"description": "Delete custom role. Cannot delete preset roles or roles currently assigned to staff.\n\n**Authentication:** Required (Bearer token)\n**Permissions:** view_team\n**Role:** Owner only"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/Role/3",
+									"host": ["{{base_url}}"],
+									"path": ["Role", "3"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"message\": \"Role deleted successfully\"\n}"
+						},
+						{
+							"name": "Error - Role In Use",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/Role/3",
+									"host": ["{{base_url}}"],
+									"path": ["Role", "3"]
+								}
+							},
+							"status": "Conflict",
+							"code": 409,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": false,\n  \"message\": \"Cannot delete role that is currently assigned to staff members\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Dashboard (Multi-Tenant Admin)",
+			"description": "Dashboard endpoints for multi-tenant administration. Requires Dashboard authentication (separate from tenant staff authentication). Used by system administrators to manage multiple tenants.",
+			"item": [
+				{
+					"name": "Get Tenants List",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{dashboard_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/Dashboard/Tenants?page=1&first=15",
+							"host": ["{{base_url}}"],
+							"path": ["Dashboard", "Tenants"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number"
+								},
+								{
+									"key": "first",
+									"value": "15",
+									"description": "Items per page"
+								}
+							]
+						},
+						"description": "Get paginated list of all tenants in the system. Dashboard authentication required.\n\n**Authentication:** Dashboard token (auth:Dashboard)\n**Middleware:** Dashboards\n\n**Query Parameters:**\n- `page` (integer): Page number\n- `first` (integer): Items per page\n\n**Note:** This endpoint uses a different authentication guard (Dashboard) than tenant endpoints (staff)."
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/Dashboard/Tenants?page=1&first=15",
+									"host": ["{{base_url}}"],
+									"path": ["Dashboard", "Tenants"],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "first",
+											"value": "15"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"tenant1\",\n      \"created_at\": \"2026-01-15T10:00:00.000000Z\",\n      \"updated_at\": \"2026-01-15T10:00:00.000000Z\"\n    },\n    {\n      \"id\": \"tenant2\",\n      \"created_at\": \"2026-02-01T14:30:00.000000Z\",\n      \"updated_at\": \"2026-02-01T14:30:00.000000Z\"\n    },\n    {\n      \"id\": \"testTenant\",\n      \"created_at\": \"2026-02-21T12:00:00.000000Z\",\n      \"updated_at\": \"2026-02-21T12:00:00.000000Z\"\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"per_page\": 15,\n    \"to\": 3,\n    \"total\": 3\n  }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Webhooks",
+			"description": "Webhook endpoints for receiving notifications from external services. These endpoints typically have custom authentication mechanisms (API keys, signatures, etc.)",
+			"item": [
+				{
+					"name": "Webhook Template",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "X-Webhook-Signature",
+								"value": "{{webhook_signature}}",
+								"description": "Webhook signature for verification",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"event\": \"example.event\",\n  \"data\": {\n    \"id\": \"12345\",\n    \"status\": \"completed\"\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/webhook/external-service",
+							"host": ["{{base_url}}"],
+							"path": ["webhook", "external-service"]
+						},
+						"description": "Template for webhook endpoints. Actual webhook routes should be added to routes/Webhook.php.\n\n**Authentication:** Custom (varies by external service)\n- May use API keys\n- May use request signatures\n- May use IP whitelisting\n\n**Note:** This is a placeholder. Implement actual webhook handlers in routes/Webhook.php"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"event\": \"example.event\",\n  \"data\": {\n    \"id\": \"12345\",\n    \"status\": \"completed\"\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/webhook/external-service",
+									"host": ["{{base_url}}"],
+									"path": ["webhook", "external-service"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"message\": \"Webhook received and processed\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "ML/Internal APIs",
+			"description": "Machine Learning and internal API endpoints. These routes are protected by custom ML middleware and do not require tenant context.",
+			"item": [
+				{
+					"name": "ML API Template",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "X-API-Key",
+								"value": "{{ml_api_key}}",
+								"description": "ML API authentication key",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"input\": \"sample data\",\n  \"parameters\": {\n    \"mode\": \"prediction\"\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/ML/endpoint",
+							"host": ["{{base_url}}"],
+							"path": ["ML", "endpoint"]
+						},
+						"description": "Template for ML/Internal API endpoints. Actual ML routes should be added to routes/Ml.php.\n\n**Authentication:** Custom ML middleware\n**Middleware:** App\\Core\\Middleware\\ML\n**Context:** No tenant context (central database)\n\n**Note:** This is a placeholder. Implement actual ML endpoints in routes/Ml.php"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"input\": \"sample data\",\n  \"parameters\": {\n    \"mode\": \"prediction\"\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/ML/endpoint",
+									"host": ["{{base_url}}"],
+									"path": ["ML", "endpoint"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"prediction\": \"result\",\n    \"confidence\": 0.95\n  }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Types & Enums",
+			"description": "Enum and type definition endpoints. These provide constant values used throughout the application (locales, token abilities, etc.). Currently not registered in routes but available via types controller.",
+			"item": [
+				{
+					"name": "Get All Enums",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/types/all",
+							"host": ["{{base_url}}"],
+							"path": ["types", "all"]
+						},
+						"description": "Get all available enum types in the system.\n\n**Returns:** All enum types with their values\n\n**Note:** This endpoint may need to be registered in routes/tenant.php or routes/api.php"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/types/all",
+									"host": ["{{base_url}}"],
+									"path": ["types", "all"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"locale\": [\n      {\n        \"value\": \"en\",\n        \"label\": \"English\"\n      },\n      {\n        \"value\": \"ar\",\n        \"label\": \"Arabic\"\n      }\n    ],\n    \"token_abilities\": [\n      {\n        \"value\": \"access_api\",\n        \"label\": \"Access API\"\n      },\n      {\n        \"value\": \"manage_account\",\n        \"label\": \"Manage Account\"\n      }\n    ]\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Locale Enum",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/types/locale",
+							"host": ["{{base_url}}"],
+							"path": ["types", "locale"]
+						},
+						"description": "Get locale enum values for internationalization.\n\n**Returns:** Available locale options\n\n**Note:** This endpoint may need to be registered in routes"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/types/locale",
+									"host": ["{{base_url}}"],
+									"path": ["types", "locale"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"locale\": [\n      {\n        \"value\": \"en\",\n        \"label\": \"English\"\n      },\n      {\n        \"value\": \"ar\",\n        \"label\": \"Arabic\"\n      },\n      {\n        \"value\": \"fr\",\n        \"label\": \"French\"\n      }\n    ]\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Token Abilities Enum",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "x-tenant",
+								"value": "{{tenant_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/types/token_abilities",
+							"host": ["{{base_url}}"],
+							"path": ["types", "token_abilities"]
+						},
+						"description": "Get token abilities enum values for OAuth/API token scopes.\n\n**Returns:** Available token ability options\n\n**Note:** This endpoint may need to be registered in routes"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/types/token_abilities",
+									"host": ["{{base_url}}"],
+									"path": ["types", "token_abilities"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"token_abilities\": [\n      {\n        \"value\": \"access_api\",\n        \"label\": \"Access API\"\n      },\n      {\n        \"value\": \"manage_account\",\n        \"label\": \"Manage Account\"\n      },\n      {\n        \"value\": \"read_only\",\n        \"label\": \"Read Only Access\"\n      }\n    ]\n  }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "OAuth 2.0 (Laravel Passport)",
+			"description": "OAuth 2.0 endpoints provided by Laravel Passport. Used for third-party integrations and API access via OAuth flow. These routes are automatically registered by Passport.",
+			"item": [
+				{
+					"name": "Get Access Token",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"grant_type\": \"password\",\n  \"client_id\": \"client-id\",\n  \"client_secret\": \"client-secret\",\n  \"username\": \"user@example.com\",\n  \"password\": \"SecurePass123\",\n  \"scope\": \"*\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/oauth/token",
+							"host": ["{{base_url}}"],
+							"path": ["oauth", "token"]
+						},
+						"description": "Get OAuth access token using password grant type.\n\n**Grant Types:**\n- password: User credentials\n- client_credentials: Client credentials\n- authorization_code: Authorization code flow\n- refresh_token: Refresh existing token\n\n**Middleware:** InitializeTenancyByRequestData, ThrottleRequests"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"grant_type\": \"password\",\n  \"client_id\": \"client-id\",\n  \"client_secret\": \"client-secret\",\n  \"username\": \"user@example.com\",\n  \"password\": \"SecurePass123\",\n  \"scope\": \"*\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/oauth/token",
+									"host": ["{{base_url}}"],
+									"path": ["oauth", "token"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 31536000,\n  \"access_token\": \"eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...\",\n  \"refresh_token\": \"def502004d4c8f6d...\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Refresh Token",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"grant_type\": \"refresh_token\",\n  \"refresh_token\": \"def502004d4c8f6d...\",\n  \"client_id\": \"client-id\",\n  \"client_secret\": \"client-secret\",\n  \"scope\": \"*\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/oauth/token",
+							"host": ["{{base_url}}"],
+							"path": ["oauth", "token"]
+						},
+						"description": "Refresh OAuth access token using refresh token.\n\n**Required:**\n- grant_type: \"refresh_token\"\n- refresh_token: Valid refresh token\n- client_id: OAuth client ID\n- client_secret: OAuth client secret"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
